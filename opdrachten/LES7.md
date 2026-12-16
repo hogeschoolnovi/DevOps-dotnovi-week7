@@ -249,7 +249,7 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 
    Controleer het plan opnieuw en bevestig met `yes`.
 
-   **Let op:** tijdens de acceptatietest duurde het aanmaken van een Container Apps Environment ongeveer 2 minuten bij de snelle poging en bijna 19 minuten bij een eerdere poging. Het kan ook langer duren; er is geen gegarandeerde maximale aanmaaktijd. Duurt het langer dan ongeveer 20 minuten, controleer dan in de Azure Portal of de Environment nog wordt aangemaakt en overleg zo nodig met de docent. Gebruik de wachttijd om je configuratie nog eens door te nemen. Start geen tweede Terraform-operatie binnen hetzelfde project.
+   **Let op:** het aanmaken van een Container Apps Environment duurt doorgaans enkele minuten, maar kan ook 20 minuten of langer duren. Duurt het langer dan 20 minuten, controleer dan in de Azure Portal of de Environment nog wordt aangemaakt en overleg zo nodig met de docent. Gebruik de wachttijd om je configuratie nog eens door te nemen. Start geen tweede Terraform-operatie binnen hetzelfde project.
 
 4. Ga na afloop naar de [Azure Portal](https://portal.azure.com) en open via **Resource groups** je eigen Resource Group. Bekijk het overzicht van de resources. Je nieuwe Container Apps Environment en Container App moeten hier tussen staan met de namen die je in `main.tf` hebt opgegeven. Open beide resources en controleer of de provisioning is geslaagd (bijvoorbeeld via de provisioningstatus of de Activity log). Controleer ook of je bestaande dotNOVI-resources nog aanwezig zijn.
 
@@ -296,7 +296,7 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 
 ## Challenge 5 – Ruim je infrastructuur op
 
-**Let op:** het verwijderen van een Container Apps Environment duurde tijdens de acceptatietest meer dan 22 minuten. Start deze challenge bij voorkeur tijdens de les. Is het verwijderen bij het einde van de les nog niet afgerond, dan mag je de operatie direct na de les afronden. Houd Cloud Shell open en controleer het resultaat; laat de operatie niet onbeheerd achter. Cloud Shell kan na 20 minuten zonder interactie de sessie beëindigen. Wordt de operatie onderbroken, volg dan de instructies bij [Onderbroken Terraform-operatie](#onderbroken-terraform-operatie). Rond het opruimen dezelfde dag af om onnodige kosten te voorkomen.
+**Let op:** het verwijderen van de infrastructuur kan enkele minuten tot ruim 22 minuten duren. Start deze challenge aan het einde van de praktijktijd. Je kunt `terraform destroy` tijdens de gezamenlijke bespreking laten doorlopen. Is het verwijderen aan het einde van de les nog niet afgerond, rond het dan direct na de les af. Houd Cloud Shell open en controleer het resultaat. Wordt de operatie onderbroken, volg dan de instructies bij [Onderbroken Terraform-operatie](#onderbroken-terraform-operatie). Rond het opruimen dezelfde dag af om onnodige kosten te voorkomen.
 
 1. Controleer welke resources Terraform gaat verwijderen:
 
@@ -316,11 +316,11 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 
 3. Wacht tot Terraform aangeeft dat het verwijderen is afgerond.
 
-4. Controleer in de Azure Portal of:
+4. Ga in de [Azure Portal](https://portal.azure.com) naar **Resource groups** en open je eigen Resource Group. Vernieuw indien nodig het overzicht van de resources en controleer of:
 
-   - De Container App is verwijderd.
-   - De Container Apps Environment is verwijderd.
-   - Je bestaande Resource Group en overige infrastructuur, waaronder je dotNOVI-deployment, nog aanwezig zijn.
+   - De Container App die je voor deze opdracht hebt aangemaakt niet meer in de lijst met resources staat.
+   - De Container Apps Environment die je voor deze opdracht hebt aangemaakt niet meer in de lijst met resources staat.
+   - Je bestaande Resource Group en overige resources, waaronder je dotNOVI-deployment, nog aanwezig zijn.
 
 5. Controleer de Terraform state:
 
