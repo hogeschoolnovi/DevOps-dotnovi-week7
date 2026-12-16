@@ -1,16 +1,6 @@
 # Les 7 – Infrastructure as Code met Terraform
 
-## Doelstellingen
-
-Na deze opdracht kun je:
-
-- Zelfstandig Azure-infrastructuur beschrijven met Terraform.
-- Providers, resources, data sources, variabelen en outputs gebruiken.
-- Terraform-planoutput interpreteren.
-- Infrastructuur gecontroleerd aanmaken, wijzigen en verwijderen.
-- Uitleggen welke functie Terraform state heeft.
-
-## Wat ga je maken?
+## Inleiding
 
 In eerdere lessen heb je de Azure-infrastructuur voor je dotNOVI-applicatie handmatig ingericht. Stel dat je dezelfde infrastructuur opnieuw wilt realiseren voor een test- of acceptatieomgeving. Met Terraform kun je deze infrastructuur in code vastleggen en het aanmaken ervan automatiseren.
 
@@ -22,6 +12,8 @@ Om hiermee te oefenen, realiseer je een eenvoudige deploymentarchitectuur met Te
 Je gebruikt hiervoor je bestaande Azure Resource Group. Je maakt afzonderlijke resources aan, zodat je kunt experimenteren zonder je bestaande dotNOVI-deployment te beïnvloeden.
 
 De kennis die je tijdens deze opdracht opdoet, kun je vervolgens toepassen op de infrastructuur van je eigen applicatie. Je zou Terraform uiteindelijk ook kunnen integreren in een afzonderlijke infrastructuurpipeline.
+
+Loop je tijdens de opdracht ergens tegenaan? Bekijk dan eerst het onderdeel [Troubleshooting](#troubleshooting).
 
 ## Voorbereiding
 
@@ -69,7 +61,7 @@ Meer informatie:
 
 4. Noteer je subscription-ID en de naam van je eigen Resource Group. Deze gegevens heb je straks nodig bij het configureren van Terraform.
 
-### Projectdirectory
+### Maak je Terraform-project en bestanden aan
 
 1. Controleer of je persistente Cloud Shell-opslag beschikbaar is:
 
@@ -135,7 +127,7 @@ In deze challenge configureer je Terraform zodat het verbinding kan maken met Az
    }
    ```
 
-   Hiermee geven we aan welke provider en providerversie we willen gebruiken. Automatische resource provider-registratie schakelen we uit, omdat studenten binnen Azure Labs hiervoor geen rechten hebben.
+   Met deze configuratie gebruik je AzureRM versie 4.81.0. Laat `resource_provider_registrations = "none"` staan: de benodigde resource providers zijn binnen Azure Labs al geregistreerd en je hebt daar geen rechten om dit zelf te doen.
 
 2. Declareer de volgende variabelen in `main.tf`, zoals tijdens de docentdemonstratie is voorgedaan:
 
@@ -151,7 +143,7 @@ In deze challenge configureer je Terraform zodat het verbinding kan maken met Az
 
 4. Voeg aan `main.tf` een data source toe waarmee Terraform je bestaande Resource Group uitleest.
 
-   Gebruik de [documentatie van de Resource Group data source](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/resource_group) om uit te zoeken:
+5. Gebruik de [documentatie van de Resource Group data source](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/resource_group) om uit te zoeken:
 
    - Hoe je het `data`-blok schrijft (Example Usage).
    - Welke argumenten je moet meegeven (Argument Reference).
@@ -159,7 +151,7 @@ In deze challenge configureer je Terraform zodat het verbinding kan maken met Az
 
    Gebruik de variabele `resource_group_name` om aan te geven welke Resource Group Terraform moet uitlezen.
 
-5. Initialiseer en controleer je configuratie:
+6. Initialiseer en controleer je configuratie:
 
    ```powershell
    terraform init
@@ -188,10 +180,10 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
    - Een unieke, herkenbare naam die verschilt van je bestaande dotNOVI-resources.
    - Je bestaande Resource Group, waarnaar je verwijst via de data source uit challenge 1.
    - North Europe als regio, waarbij je gebruikmaakt van `var.location`.
-   - Consumption-hosting.
-   - Geen afzonderlijke Log Analytics-workspace.
+   - Consumption-hosting.\*
+   - Geen afzonderlijke Log Analytics-workspace.\*
 
-   Gebruik voor de laatste twee eisen onderstaande configuratie binnen de resource:
+   \* Gebruik voor deze twee eisen onderstaande configuratie binnen de resource:
 
    ```hcl
    logs_destination = ""
@@ -225,7 +217,7 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
    | Verkeer naar laatste revision | 100% |
    | Tag | environment = development |
 
-5. Verwijs vanuit je Container App naar de Container Apps Environment die je in dezelfde Terraform-configuratie beschrijft. Gebruik hiervoor een verwijzing naar de resource in plaats van een hardcoded ID.
+5. Verwijs vanuit je Container App naar de Container Apps Environment die je in dezelfde Terraform-configuratie beschrijft. Gebruik hiervoor een verwijzing naar de resource in plaats van een hardcoded ID. Tijdens de docentdemonstratie heb je gezien hoe je naar eigenschappen van een resource of data source verwijst. Bekijk voor deze toepassing de **Example Usage** van de [Container App-resource](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/container_app) en let op het argument `container_app_environment_id`. Lees indien nodig de [Terraform-documentatie over verwijzingen naar resources](https://developer.hashicorp.com/terraform/language/expressions/references#references-to-resource-attributes).
 
 6. Voeg een output toe waarmee Terraform de HTTPS-URL van je Container App toont. Zoek in de documentatie van de Container App op welke eigenschap hiervoor beschikbaar is.
 
@@ -257,9 +249,9 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 
    Controleer het plan opnieuw en bevestig met `yes`.
 
-   **Let op:** het aanmaken van een Container Apps Environment kan lang duren. Gebruik deze tijd om je configuratie nog eens door te nemen. Start geen tweede Terraform-operatie binnen hetzelfde project.
+   **Let op:** tijdens de acceptatietest duurde het aanmaken van een Container Apps Environment ongeveer 2 minuten bij de snelle poging en bijna 19 minuten bij een eerdere poging. Het kan ook langer duren; er is geen gegarandeerde maximale aanmaaktijd. Duurt het langer dan ongeveer 20 minuten, controleer dan in de Azure Portal of de Environment nog wordt aangemaakt en overleg zo nodig met de docent. Gebruik de wachttijd om je configuratie nog eens door te nemen. Start geen tweede Terraform-operatie binnen hetzelfde project.
 
-4. Controleer na afloop in de Azure Portal of beide resources succesvol zijn aangemaakt.
+4. Ga na afloop naar de [Azure Portal](https://portal.azure.com) en open via **Resource groups** je eigen Resource Group. Bekijk het overzicht van de resources. Je nieuwe Container Apps Environment en Container App moeten hier tussen staan met de namen die je in `main.tf` hebt opgegeven. Open beide resources en controleer of de provisioning is geslaagd (bijvoorbeeld via de provisioningstatus of de Activity log). Controleer ook of je bestaande dotNOVI-resources nog aanwezig zijn.
 
 5. Open de HTTPS-URL uit de Terraform-output en controleer of je de NGINX-welkomstpagina ziet.
 
@@ -304,7 +296,7 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 
 ## Challenge 5 – Ruim je infrastructuur op
 
-**Let op:** het verwijderen van een Container Apps Environment kan meer dan 20 minuten duren. Begin daarom op tijd met deze challenge. Bij tijdgebrek heeft het opruimen van de infrastructuur voorrang boven challenge 4.
+**Let op:** het verwijderen van een Container Apps Environment duurde tijdens de acceptatietest meer dan 22 minuten. Start deze challenge bij voorkeur tijdens de les. Is het verwijderen bij het einde van de les nog niet afgerond, dan mag je de operatie direct na de les afronden. Houd Cloud Shell open en controleer het resultaat; laat de operatie niet onbeheerd achter. Cloud Shell kan na 20 minuten zonder interactie de sessie beëindigen. Wordt de operatie onderbroken, volg dan de instructies bij [Onderbroken Terraform-operatie](#onderbroken-terraform-operatie). Rond het opruimen dezelfde dag af om onnodige kosten te voorkomen.
 
 1. Controleer welke resources Terraform gaat verwijderen:
 
@@ -349,6 +341,7 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 | RequestDisallowedByPolicy | Voldoet je configuratie aan alle genoemde eisen? |
 | Applicatie niet bereikbaar | Controleer ingress, target port en de status van de Container App. |
 | Cloud Shell-sessie onderbroken | Open Cloud Shell opnieuw en navigeer terug naar je projectdirectory. |
+| Onderbroken Terraform-operatie | Volg de stappen bij [Onderbroken Terraform-operatie](#onderbroken-terraform-operatie) hieronder. |
 
 ### Onderbroken Terraform-operatie
 
@@ -401,8 +394,3 @@ Let op: `Set-Content` overschrijft de bestaande inhoud van een bestand.
 
 Meer informatie: [Microsoft Learn – Azure Cloud Shell-editor](https://learn.microsoft.com/en-us/azure/cloud-shell/use-cloud-shell-editor-new).
 
-## Documentatie
-
-- [Terraform Documentation](https://developer.hashicorp.com/terraform/docs)
-- [AzureRM Provider](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs)
-- [Terraform CLI Commands](https://developer.hashicorp.com/terraform/cli/commands)
