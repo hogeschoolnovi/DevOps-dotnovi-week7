@@ -17,6 +17,8 @@ Loop je tijdens de opdracht ergens tegenaan? Bekijk dan eerst het onderdeel [Tro
 
 ## Voorbereiding
 
+Deze opdracht is geschikt voor zowel Azure Labs als een eigen Azure-account. Volg dezelfde challenges en let op de aanwijzingen voor jouw onderwijsomgeving.
+
 ### Azure Cloud Shell configureren
 
 1. Open de [Azure Portal](https://portal.azure.com).
@@ -60,6 +62,8 @@ Meer informatie:
    ```
 
 4. Noteer je subscription-ID en de naam van je eigen Resource Group. Deze gegevens heb je straks nodig bij het configureren van Terraform.
+   - **Azure Labs:** gebruik uitsluitend je vooraf toegewezen Resource Group binnen Education - Azure Labs.
+   - **Eigen Azure-account:** gebruik de bestaande Resource Group uit les 5 (`rg-dotnovi-lab`, of de naam die je destijds hebt gekozen).
 
 ### Maak je Terraform-project en bestanden aan
 
@@ -127,7 +131,16 @@ In deze challenge configureer je Terraform zodat het verbinding kan maken met Az
    }
    ```
 
-   Met deze configuratie gebruik je AzureRM versie 4.81.0. Laat `resource_provider_registrations = "none"` staan: de benodigde resource providers zijn binnen Azure Labs al geregistreerd en je hebt daar geen rechten om dit zelf te doen.
+   Met deze configuratie gebruik je AzureRM versie 4.81.0. Laat `resource_provider_registrations = "none"` staan. Hiermee schakel je automatische registratie van Azure resource providers door Terraform uit.
+
+   - **Azure Labs:** de benodigde resource providers zijn al geregistreerd. Je hoeft hiervoor niets te doen.
+   - **Eigen Azure-account:** als je les 5 in dezelfde subscription hebt uitgevoerd, zijn de benodigde resource providers waarschijnlijk al geregistreerd. Krijg je later een foutmelding zoals `MissingSubscriptionRegistration`? Registreer dan alleen de ontbrekende provider in je eigen subscription. Voor Container Apps is dit bijvoorbeeld `Microsoft.App`:
+
+     ```powershell
+     az provider register --namespace Microsoft.App --wait
+     ```
+
+     Vervang `Microsoft.App` indien nodig door de namespace uit de foutmelding. Raadpleeg de [Azure-documentatie over resource provider-registratie](https://learn.microsoft.com/en-us/azure/azure-resource-manager/troubleshooting/error-register-resource-provider). Voer dit commando niet uit binnen Azure Labs.
 
 2. Declareer de volgende variabelen in `main.tf`, zoals tijdens de docentdemonstratie is voorgedaan:
 
@@ -139,7 +152,7 @@ In deze challenge configureer je Terraform zodat het verbinding kan maken met Az
 
    Gebruik indien nodig de [Terraform-documentatie over input variables](https://developer.hashicorp.com/terraform/language/values/variables).
 
-3. Geef in `terraform.tfvars` de waarden op voor je subscription-ID en Resource Group.
+3. Geef in `terraform.tfvars` de waarden op voor je subscription-ID en Resource Group. Gebruik je een eigen Azure-account en is North Europe niet beschikbaar voor Container Apps? Geef dan ook een andere beschikbare regio op via de variabele `location`, bijvoorbeeld `westeurope`.
 
 4. Voeg aan `main.tf` een data source toe waarmee Terraform je bestaande Resource Group uitleest.
 
@@ -179,7 +192,7 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 
    - Een unieke, herkenbare naam die verschilt van je bestaande dotNOVI-resources.
    - Je bestaande Resource Group, waarnaar je verwijst via de data source uit challenge 1.
-   - North Europe als regio, waarbij je gebruikmaakt van `var.location`.
+   - North Europe als regio, waarbij je gebruikmaakt van `var.location`. Gebruik je een eigen Azure-account, dan mag je indien nodig een andere beschikbare regio kiezen zoals beschreven in challenge 1.
    - Consumption-hosting.\*
    - Geen afzonderlijke Log Analytics-workspace.\*
 
@@ -296,6 +309,8 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 
 ## Challenge 5 – Ruim je infrastructuur op
 
+**Kosten:** gebruik je een eigen Azure-account, dan ben je zelf verantwoordelijk voor de kosten en het bewaken van je eventuele Azure-tegoed. Ook Cloud Shell-opslag kan kosten met zich meebrengen. De Consumption-configuratie met maximaal één replica beperkt het resourcegebruik, maar garandeert niet dat alles gratis is. Verwijder daarom de oefenresources zoals hieronder beschreven. Behoud je bestaande dotNOVI-infrastructuur en Cloud Shell-opslag.
+
 **Let op:** het verwijderen van de infrastructuur kan enkele minuten tot ruim 22 minuten duren. Start deze challenge aan het einde van de praktijktijd. Je kunt `terraform destroy` tijdens de gezamenlijke bespreking laten doorlopen. Is het verwijderen aan het einde van de les nog niet afgerond, rond het dan direct na de les af. Houd Cloud Shell open en controleer het resultaat. Wordt de operatie onderbroken, volg dan de instructies bij [Onderbroken Terraform-operatie](#onderbroken-terraform-operatie). Rond het opruimen dezelfde dag af om onnodige kosten te voorkomen.
 
 1. Controleer welke resources Terraform gaat verwijderen:
@@ -338,6 +353,7 @@ Gebruik hiervoor de documentatie van de [AzureRM-provider in de Terraform Regist
 |---|---|
 | Terraform loopt vast | Werk je rechtstreeks vanuit `$HOME/clouddrive`? |
 | AuthorizationFailed | Gebruik je de juiste subscription en Resource Group? |
+| MissingSubscriptionRegistration | Eigen Azure-account: registreer de ontbrekende resource provider zoals beschreven in challenge 1. Azure Labs: overleg met de docent. |
 | RequestDisallowedByPolicy | Voldoet je configuratie aan alle genoemde eisen? |
 | Applicatie niet bereikbaar | Controleer ingress, target port en de status van de Container App. |
 | Cloud Shell-sessie onderbroken | Open Cloud Shell opnieuw en navigeer terug naar je projectdirectory. |
